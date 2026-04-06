@@ -89,7 +89,7 @@ fun MovieScreen() {
                 LazyColumn {
                     items(
                         items = movies,
-                        key = { it.guid }
+                        key = { it.id }
                     ) { movie ->
                         MovieItem(
                             movie = movie,

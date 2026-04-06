@@ -40,7 +40,7 @@ class MovieViewModel(
     }
 
     fun toggleCompleted(movie: Movie) {
-        val index = movies.indexOfFirst { it.guid == movie.guid }
+        val index = movies.indexOfFirst { it.id == movie.id }
         if (index != -1) {
             movies[index] = movies[index].copy(isCompleted = !movies[index].isCompleted)
             saveMovies()
@@ -48,13 +48,13 @@ class MovieViewModel(
     }
 
     fun deleteMovie(movie: Movie) {
-        movies.removeAll { it.guid == movie.guid }
+        movies.removeAll { it.id == movie.id }
         saveMovies()
     }
 
     fun updateMovieTitle(movie: Movie, newTitle: String) {
         if (newTitle.isBlank()) return
-        val index = movies.indexOfFirst { it.guid == movie.guid }
+        val index = movies.indexOfFirst { it.id == movie.id }
         if (index != -1) {
             movies[index] = movies[index].copy(title = newTitle.trim())
             saveMovies()

@@ -1,11 +1,11 @@
 package com.example.watchlistapp.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -22,30 +22,39 @@ fun MovieItem(
     var showEditDialog by remember { mutableStateOf(false) }
     var editText by remember { mutableStateOf(movie.title) }
 
-    Row(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = MaterialTheme.shapes.medium
     ) {
         Row(
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(
-                checked = movie.isCompleted,
-                onCheckedChange = { onCheckedChange() }
-            )
-            Text(
-                text = movie.title,
-                textDecoration = if (movie.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
-                modifier = Modifier
-                    .padding(start = 8.dp)
-                    .weight(1f)
-            )
-        }
+            Row(
+                modifier = Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Checkbox(
+                    checked = movie.isCompleted,
+                    onCheckedChange = { onCheckedChange() }
+                )
+                Text(
+                    text = movie.title,
+                    modifier = Modifier.padding(start = 8.dp),
+                    textDecoration = if (movie.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
 
-        Button(onClick = { showDeleteDialog = true }) {
-            Text("Удалить")
+            IconButton(onClick = { showDeleteDialog = true }) {
+                Icon(Icons.Default.Delete, contentDescription = "Удалить")
+            }
         }
     }
 
