@@ -9,14 +9,31 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.watchlistapp.data.local.PreferencesManager
 import com.example.watchlistapp.ui.components.MovieItem
 import com.example.watchlistapp.viewmodel.MovieViewModel
+
+class MovieViewModelFactory(private val preferencesManager: PreferencesManager) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(MovieViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return MovieViewModel(preferencesManager) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieScreen() {
-    val viewModel = remember { MovieViewModel() }
+    val context = LocalContext.current
+    val preferencesManager = remember { PreferencesManager(context.applicationContext) }
+    val viewModel: MovieViewModel = viewModel(factory = MovieViewModelFactory(preferencesManager))
     val movies = viewModel.movies
 
     var text by remember { mutableStateOf("") }
@@ -24,7 +41,7 @@ fun MovieScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("WatchList") }
+                title = { Text("Мой список") }
             )
         }
     ) { paddingValues ->
@@ -39,7 +56,7 @@ fun MovieScreen() {
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier.weight(1f),
-                    label = { Text("Название фильма") },
+                    label = { Text("Новый элемент") },
                     singleLine = true
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -64,7 +81,7 @@ fun MovieScreen() {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Список пуст.\nДобавьте свой первый фильм!",
+                        text = "Список пуст.\nДобавьте первый элемент!",
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -72,12 +89,13 @@ fun MovieScreen() {
                 LazyColumn {
                     items(
                         items = movies,
-                        key = { movie -> movie.id }
+                        key = { it.guid }
                     ) { movie ->
                         MovieItem(
                             movie = movie,
-                            onCheckedChange = { viewModel.toggleWatched(movie) },
-                            onDelete = { viewModel.deleteMovie(movie) }
+                            onCheckedChange = { viewModel.toggleCompleted(movie) },
+                            onDelete = { viewModel.deleteMovie(movie) },
+                            onEdit = { newTitle -> viewModel.updateMovieTitle(movie, newTitle) }
                         )
                     }
                 }

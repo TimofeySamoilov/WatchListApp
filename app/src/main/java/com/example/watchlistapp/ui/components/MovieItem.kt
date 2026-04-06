@@ -4,16 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
@@ -23,9 +15,12 @@ import com.example.watchlistapp.data.Movie
 fun MovieItem(
     movie: Movie,
     onCheckedChange: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onEdit: (String) -> Unit
 ) {
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+    var editText by remember { mutableStateOf(movie.title) }
 
     Row(
         modifier = Modifier
@@ -33,15 +28,19 @@ fun MovieItem(
             .padding(8.dp),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Row {
+        Row(
+            modifier = Modifier.weight(1f)
+        ) {
             Checkbox(
-                checked = movie.isWatched,
+                checked = movie.isCompleted,
                 onCheckedChange = { onCheckedChange() }
             )
             Text(
                 text = movie.title,
-                textDecoration = if (movie.isWatched) TextDecoration.LineThrough else TextDecoration.None,
-                modifier = Modifier.padding(start = 8.dp)
+                textDecoration = if (movie.isCompleted) TextDecoration.LineThrough else TextDecoration.None,
+                modifier = Modifier
+                    .padding(start = 8.dp)
+                    .weight(1f)
             )
         }
 
@@ -53,21 +52,48 @@ fun MovieItem(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Удалить фильм") },
-            text = { Text("Вы уверены, что хотите удалить «${movie.title}»?") },
+            title = { Text("Удалить") },
+            text = { Text("Удалить «${movie.title}»?") },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDelete()
-                        showDeleteDialog = false
-                    }
-                ) {
+                TextButton(onClick = { onDelete(); showDeleteDialog = false }) {
                     Text("Да")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Нет")
+                }
+            }
+        )
+    }
+
+    if (showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text("Редактировать") },
+            text = {
+                OutlinedTextField(
+                    value = editText,
+                    onValueChange = { editText = it },
+                    label = { Text("Название") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (editText.isNotBlank()) {
+                            onEdit(editText)
+                        }
+                        showEditDialog = false
+                    }
+                ) {
+                    Text("Сохранить")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) {
+                    Text("Отмена")
                 }
             }
         )
